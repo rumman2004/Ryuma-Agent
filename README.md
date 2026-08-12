@@ -2,7 +2,7 @@
 
 **Ryuma (Responsive Yielding Utility Model Assistant)** is an advanced, AI-powered assistant designed to run on your personal computer. Combining voice-activated conversational abilities with deep local system integration, Ryuma can control local applications, search the web, fetch world news, and much more.
 
-![Ryuma Agent](frontend/src/app/Ryuma.jpg)
+![Ryuma Agent](frontend/src/app/icon.jpg)
 
 ## 🌟 Features
 
