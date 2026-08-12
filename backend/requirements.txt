@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-dotenv
+websockets
+litellm
+elevenlabs
+groq
+openai
+python-multipart

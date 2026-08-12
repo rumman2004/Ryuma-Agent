@@ -1,0 +1,73 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --color-ryuma-blue: #ffffff;
+  --color-ryuma-blue-glow: rgba(255, 255, 255, 0.3);
+  --color-ryuma-orange: #a3a3a3;
+  --color-ryuma-orange-glow: rgba(163, 163, 163, 0.3);
+  --color-ryuma-red: #ef4444;
+  --color-panel-bg: rgba(0, 0, 0, 0.6);
+  --color-panel-border: rgba(255, 255, 255, 0.1);
+}
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  background: linear-gradient(120deg, #050505 0%, #171717 100%);
+  background-size: 200% 200%;
+  animation: gradientShift 15s ease infinite;
+  overflow: hidden;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Elegant Scrollbars for Webkit */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+@layer components {
+  .hud-panel {
+    background: rgba(10, 10, 10, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1.5rem;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .hud-text {
+    color: #ffffff;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+  
+  .hud-text-warn {
+    color: var(--color-ryuma-orange);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+}
