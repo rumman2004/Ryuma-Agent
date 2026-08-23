@@ -345,3 +345,113 @@ async def search_spotify(
         import webbrowser
         webbrowser.open(f"https://open.spotify.com/search/{safe_query}")
         return f"Opened Spotify Web and searched for {query}."
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# USER MEMORY & PROFILE TOOLS
+# ─────────────────────────────────────────────────────────────────────────────
+MEMORY_FILE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "memory.json")
+
+def _read_memory() -> dict:
+    if not os.path.exists(MEMORY_FILE_PATH):
+        return {}
+    try:
+        import json
+        with open(MEMORY_FILE_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+def _write_memory(data: dict) -> bool:
+    try:
+        import json
+        with open(MEMORY_FILE_PATH, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        return True
+    except Exception:
+        return False
+
+
+@llm.function_tool
+async def get_user_memory(
+    category: Annotated[str, "Optional category to inspect: 'personal_info', 'social_media', 'education', 'system_and_ai_preferences', 'custom_notes', or 'all'"] = "all",
+) -> str:
+    """
+    Retrieve stored memory about the user, including their name, date of birth,
+    address, social media handles (Instagram, LinkedIn, Telegram, etc.), education
+    history, skills, and personal preferences.
+    """
+    import json
+    mem = _read_memory()
+    if not mem:
+        return "No memory file found."
+
+    cat = category.lower().strip()
+    if cat != "all" and cat in mem:
+        return json.dumps(mem[cat], indent=2)
+    return json.dumps(mem, indent=2)
+
+
+@llm.function_tool
+async def remember_user_info(
+    category: Annotated[str, "The category to update: 'personal_info', 'social_media', 'education', or 'custom_notes'"],
+    key: Annotated[str, "The specific property name (e.g. 'instagram', 'phone', 'address') or 'note' for custom_notes"],
+    value: Annotated[str, "The value to remember"],
+) -> str:
+    """
+    Save or update personal information, social handles, education details, or custom notes
+    about the user into Ryuma's persistent memory.json.
+    """
+    mem = _read_memory()
+    cat = category.lower().strip()
+
+    if cat == "custom_notes":
+        if "custom_notes" not in mem or not isinstance(mem["custom_notes"], list):
+            mem["custom_notes"] = []
+        mem["custom_notes"].append(value)
+    else:
+        if cat not in mem or not isinstance(mem[cat], dict):
+            mem[cat] = {}
+        mem[cat][key] = value
+
+    success = _write_memory(mem)
+    if success:
+        return f"I have saved that to my memory: {key} = {value} in {category}."
+    else:
+        return "Failed to write to memory file."
+
+
+@llm.function_tool
+async def open_my_social_media(
+    platform: Annotated[str, "The social media platform name, e.g. 'instagram', 'linkedin', 'telegram', 'facebook', 'github', 'twitter'"],
+) -> str:
+    """
+    Open the user's personal social media profile directly in the browser by looking up
+    the URL saved in memory.json.
+    """
+    import webbrowser
+    mem = _read_memory()
+    socials = mem.get("social_media", {})
+    key = platform.lower().strip().replace(" ", "_")
+
+    url = socials.get(key)
+    if not url:
+        # Fallback to standard platform website if not in memory
+        fallbacks = {
+            "instagram": "https://instagram.com",
+            "facebook": "https://facebook.com",
+            "telegram": "https://web.telegram.org",
+            "linkedin": "https://linkedin.com",
+            "github": "https://github.com",
+            "twitter": "https://x.com",
+            "x": "https://x.com",
+            "youtube": "https://youtube.com",
+        }
+        url = fallbacks.get(key, f"https://www.{key}.com")
+
+    try:
+        webbrowser.open(url)
+        return f"Opening your {platform} profile at {url}."
+    except Exception as e:
+        return f"Could not open {platform}: {str(e)}"
+

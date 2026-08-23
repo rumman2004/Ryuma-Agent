@@ -7,3 +7,14 @@ elevenlabs
 groq
 openai
 python-multipart
+livekit-api
+livekit-agents
+livekit-plugins-silero
+livekit-plugins-google
+livekit-plugins-openai
+livekit-plugins-elevenlabs
+httpx
+psutil
+duckduckgo-search
+
+

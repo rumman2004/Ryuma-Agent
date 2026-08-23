@@ -27,7 +27,9 @@ build/
 
 # Ignore sensitive text files
 API Keys.md
+memory.json
 
 # Ignore OS files
+
 .DS_Store
 Thumbs.db

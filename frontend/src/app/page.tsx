@@ -269,10 +269,17 @@ export default function RyumaDashboard() {
   const [connectionDetails, setConnectionDetails] = useState<{token: string, url: string} | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
     fetch("http://127.0.0.1:8000/token")
       .then(res => res.json())
-      .then(data => setConnectionDetails(data))
+      .then(data => {
+        if (isMounted) setConnectionDetails(data);
+      })
       .catch(err => console.error("Failed to fetch token", err));
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   if (!connectionDetails) {
@@ -286,12 +293,16 @@ export default function RyumaDashboard() {
       connect={true}
       audio={true}
       video={false}
+      onError={(err) => {
+        console.warn("LiveKit connection warning:", err);
+      }}
     >
       <RoomAudioRenderer />
       <RyumaUI />
     </LiveKitRoom>
   );
 }
+
 function NoirBackground() {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
